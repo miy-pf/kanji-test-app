@@ -214,6 +214,67 @@ h2 {
   font-weight: 700;
 }
 
+.range-settings-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.range-settings-head p {
+  margin: 0;
+  font-weight: 800;
+}
+
+.range-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mini-button {
+  min-height: 40px;
+  padding: 0.4rem 0.7rem;
+  border: 2px solid var(--primary);
+  border-radius: 12px;
+  color: var(--primary);
+  background: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.range-checklist {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.55rem;
+  max-height: 260px;
+  overflow: auto;
+  padding: 0.35rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.range-check-option {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 46px;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.range-check-option input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+}
+
 .setting-note {
   grid-column: 1 / -1;
   margin: 0;

@@ -44,7 +44,7 @@
         </div>
         <div class="mode-buttons" role="group" aria-label="出題モード">
           <button class="mode-button is-selected" data-mode="all" type="button" aria-pressed="true">全問</button>
-          <button class="mode-button" data-mode="segment" type="button" aria-pressed="false">10問特訓</button>
+          <button class="mode-button" data-mode="segment" type="button" aria-pressed="false">範囲選択</button>
           <button class="mode-button" data-mode="flashcard" type="button" aria-pressed="false">フラッシュカード</button>
           <button class="mode-button" data-mode="fullSentence" type="button" aria-pressed="false">全文</button>
           <button class="mode-button" data-mode="test" type="button" aria-pressed="false">テスト</button>
@@ -52,10 +52,17 @@
           <button class="mode-button" data-mode="wrong" type="button" aria-pressed="false">段階別復習</button>
         </div>
         <div id="segment-settings" class="segment-settings" hidden>
-          <label for="segment-select">特訓する10問を選ぶ</label>
-          <select id="segment-select">
-            <option value="">読み込み中...</option>
-          </select>
+          <div class="range-settings-head">
+            <p>学習する区分を選ぶ</p>
+            <div class="range-actions">
+              <button class="mini-button" data-range-action="all" type="button">すべて選ぶ</button>
+              <button class="mini-button" data-range-action="none" type="button">解除</button>
+            </div>
+          </div>
+          <div id="segment-range-list" class="range-checklist" role="group" aria-label="学習する区分">
+            <p class="setting-note">読み込み中...</p>
+          </div>
+          <p class="setting-note">チェックした区分をまとめて学習します。</p>
         </div>
         <div id="flashcard-settings" class="segment-settings" hidden>
           <label for="flashcard-select">カードの範囲を選ぶ</label>
