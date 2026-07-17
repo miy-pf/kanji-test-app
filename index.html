@@ -55,8 +55,8 @@
           <div class="range-settings-head">
             <p>学習する区分を選ぶ</p>
             <div class="range-actions">
-              <button class="mini-button" data-range-action="all" type="button">すべて選ぶ</button>
-              <button class="mini-button" data-range-action="none" type="button">解除</button>
+              <button class="mini-button" data-range-action="all" data-range-target="segment" type="button">すべて選ぶ</button>
+              <button class="mini-button" data-range-action="none" data-range-target="segment" type="button">解除</button>
             </div>
           </div>
           <div id="segment-range-list" class="range-checklist" role="group" aria-label="学習する区分">
@@ -65,17 +65,29 @@
           <p class="setting-note">チェックした区分をまとめて学習します。</p>
         </div>
         <div id="flashcard-settings" class="segment-settings" hidden>
-          <label for="flashcard-select">カードの範囲を選ぶ</label>
-          <select id="flashcard-select">
-            <option id="flashcard-all-option" value="all">読み込み中...</option>
-          </select>
-          <p class="setting-note">このモードは今回の結果・累計履歴に反映されません。</p>
+          <div class="range-settings-head">
+            <p>カードの区分を選ぶ</p>
+            <div class="range-actions">
+              <button class="mini-button" data-range-action="all" data-range-target="flashcard" type="button">すべて選ぶ</button>
+              <button class="mini-button" data-range-action="none" data-range-target="flashcard" type="button">解除</button>
+            </div>
+          </div>
+          <div id="flashcard-range-list" class="range-checklist" role="group" aria-label="カードの区分">
+            <p class="setting-note">読み込み中...</p>
+          </div>
+          <p class="setting-note">このモードは今回の結果・累計履歴に反映されません。チェックした区分をまとめて確認できます。</p>
         </div>
         <div id="full-sentence-settings" class="segment-settings" hidden>
-          <label for="full-sentence-select">全文練習の範囲を選ぶ</label>
-          <select id="full-sentence-select">
-            <option id="full-sentence-all-option" value="all">読み込み中...</option>
-          </select>
+          <div class="range-settings-head">
+            <p>全文練習の区分を選ぶ</p>
+            <div class="range-actions">
+              <button class="mini-button" data-range-action="all" data-range-target="fullSentence" type="button">すべて選ぶ</button>
+              <button class="mini-button" data-range-action="none" data-range-target="fullSentence" type="button">解除</button>
+            </div>
+          </div>
+          <div id="full-sentence-range-list" class="range-checklist" role="group" aria-label="全文練習の区分">
+            <p class="setting-note">読み込み中...</p>
+          </div>
           <p class="setting-note">例文全体を読みで出題し、全文を漢字かな交じりで答えます。このモードでは「学習する漢字」の設定は使いません。</p>
         </div>
         <div id="test-settings" class="segment-settings" hidden>
@@ -83,7 +95,17 @@
           <select id="test-select">
             <option value="">読み込み中...</option>
           </select>
-          <p class="setting-note">途中の点数は表示せず、最後にまとめて結果を表示します。</p>
+          <div class="range-settings-head">
+            <p>テストする区分を選ぶ</p>
+            <div class="range-actions">
+              <button class="mini-button" data-range-action="all" data-range-target="test" type="button">すべて選ぶ</button>
+              <button class="mini-button" data-range-action="none" data-range-target="test" type="button">解除</button>
+            </div>
+          </div>
+          <div id="test-range-list" class="range-checklist" role="group" aria-label="テストする区分">
+            <p class="setting-note">読み込み中...</p>
+          </div>
+          <p class="setting-note">途中の点数は表示せず、最後にまとめて結果を表示します。「選択した区分」を選ぶとチェックした範囲をテストします。</p>
         </div>
         <div id="review-settings" class="segment-settings" hidden>
           <label for="review-select">復習の種類を選ぶ</label>

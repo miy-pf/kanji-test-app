@@ -31,13 +31,12 @@
     segmentRangeList: document.querySelector("#segment-range-list"),
     rangeActionButtons: [...document.querySelectorAll("[data-range-action]")],
     flashcardSettings: document.querySelector("#flashcard-settings"),
-    flashcardSelect: document.querySelector("#flashcard-select"),
-    flashcardAllOption: document.querySelector("#flashcard-all-option"),
+    flashcardRangeList: document.querySelector("#flashcard-range-list"),
     fullSentenceSettings: document.querySelector("#full-sentence-settings"),
-    fullSentenceSelect: document.querySelector("#full-sentence-select"),
-    fullSentenceAllOption: document.querySelector("#full-sentence-all-option"),
+    fullSentenceRangeList: document.querySelector("#full-sentence-range-list"),
     testSettings: document.querySelector("#test-settings"),
     testSelect: document.querySelector("#test-select"),
+    testRangeList: document.querySelector("#test-range-list"),
     testAllOption: document.querySelector("#test-all-option"),
     testPriorityOption: document.querySelector("#test-priority-option"),
     reviewSettings: document.querySelector("#review-settings"),
@@ -398,15 +397,10 @@
     }
     let questions = getQuestionCatalog().filter((question) => {
       if (selectedMode === "flashcard") {
-        const segment = getFlashcardSegment();
-        return !segment || (
-          question.page === segment.page &&
-          question.number >= segment.start &&
-          question.number <= segment.end
-        );
+        return isInSelectedSegments(question, getSelectedSegments("flashcard"));
       }
       if (selectedMode === "segment") {
-        return isInSelectedSegments(question, getSelectedSegments());
+        return isInSelectedSegments(question, getSelectedSegments("segment"));
       }
       if (selectedMode === "priority") return question.priority === "A";
       if (selectedMode === "wrong") {
@@ -430,15 +424,10 @@
   }
 
   function buildFullSentenceQueue() {
-    const value = elements.fullSentenceSelect.value;
-    let questions = value === "all"
-      ? [...fullSentenceQuestions]
-      : fullSentenceQuestions.filter((question) => {
-        const segment = parseSegment(value);
-        return question.page === segment.page &&
-          question.number >= segment.start &&
-          question.number <= segment.end;
-      });
+    const segments = getSelectedSegments("fullSentence");
+    let questions = fullSentenceQuestions.filter((question) =>
+      isInSelectedSegments(question, segments)
+    );
 
     if (elements.randomOrder.checked) {
       questions = shuffle(questions);
@@ -462,13 +451,11 @@
       questions = [...catalog];
     } else if (value === "priority") {
       questions = catalog.filter((question) => question.priority === "A");
+    } else if (value === "selectedRanges") {
+      const segments = getSelectedSegments("test");
+      questions = catalog.filter((question) => isInSelectedSegments(question, segments));
     } else {
-      const segment = parseSegment(value);
-      questions = catalog.filter((question) =>
-        question.page === segment.page &&
-        question.number >= segment.start &&
-        question.number <= segment.end
-      );
+      questions = [...catalog];
     }
     return elements.randomOrder.checked ? shuffle(questions) : questions;
   }
@@ -489,8 +476,15 @@
     showCurrentQuestion();
   }
 
-  function getSelectedSegments() {
-    return [...elements.segmentRangeList.querySelectorAll("input:checked")]
+  function getRangeList(target) {
+    if (target === "flashcard") return elements.flashcardRangeList;
+    if (target === "fullSentence") return elements.fullSentenceRangeList;
+    if (target === "test") return elements.testRangeList;
+    return elements.segmentRangeList;
+  }
+
+  function getSelectedSegments(target = "segment") {
+    return [...getRangeList(target).querySelectorAll("input:checked")]
       .map((input) => parseSegment(input.value));
   }
 
@@ -500,11 +494,6 @@
       question.number >= segment.start &&
       question.number <= segment.end
     );
-  }
-
-  function getFlashcardSegment() {
-    if (elements.flashcardSelect.value === "all") return null;
-    return parseSegment(elements.flashcardSelect.value);
   }
 
   function parseSegment(value) {
@@ -517,27 +506,19 @@
     const segments = getQuestionSegments();
 
     renderRangeChecklist(elements.segmentRangeList, segments);
-    replaceOptions(elements.flashcardSelect, [
-      createOption("all", `全${getQuestionCatalog().length}問`, "flashcard-all-option"),
-      ...segments.map((segment) => createRangeOption(segment))
-    ]);
+    renderRangeChecklist(elements.flashcardRangeList, segments);
+    renderRangeChecklist(elements.fullSentenceRangeList, segments);
+    renderRangeChecklist(elements.testRangeList, segments);
     replaceOptions(elements.testSelect, [
       createOption("random10", "全問題からランダム10問"),
       createOption("random20", "全問題からランダム20問"),
       createOption("all", `全${getQuestionCatalog().length}問`, "test-all-option"),
       createOption("priority", "A優先", "test-priority-option"),
-      ...segments.map((segment) => createRangeOption(segment))
-    ]);
-    replaceOptions(elements.fullSentenceSelect, [
-      createOption("all", `全${fullSentenceQuestions.length}文`, "full-sentence-all-option"),
-      ...segments.map((segment) => createRangeOption(segment))
+      createOption("selectedRanges", "選択した区分")
     ]);
 
-    elements.flashcardAllOption = document.querySelector("#flashcard-all-option") ||
-      elements.flashcardSelect.querySelector('option[value="all"]');
     elements.testAllOption = document.querySelector("#test-all-option");
     elements.testPriorityOption = document.querySelector("#test-priority-option");
-    elements.fullSentenceAllOption = document.querySelector("#full-sentence-all-option");
   }
 
   function getQuestionSegments() {
@@ -610,7 +591,7 @@
 
   function getModeLabel() {
     if (selectedMode === "segment") {
-      const segments = getSelectedSegments();
+      const segments = getSelectedSegments("segment");
       if (segments.length === 0) return "範囲選択";
       if (segments.length === 1) {
         const segment = segments[0];
@@ -623,10 +604,11 @@
         : `${segments.length}区分・範囲選択`;
     }
     if (selectedMode === "flashcard") {
-      const segment = getFlashcardSegment();
-      return segment
-        ? `${segment.page} ${segment.start}〜${segment.end}番・フラッシュカード`
-        : `全${getQuestionCatalog().length}問・フラッシュカード`;
+      const segments = getSelectedSegments("flashcard");
+      if (segments.length === 0) return "フラッシュカード";
+      return segments.length === 1
+        ? `${segments[0].page} ${segments[0].start}〜${segments[0].end}番・フラッシュカード`
+        : `${segments.length}区分・フラッシュカード`;
     }
     if (selectedMode === "fullSentence") return getFullSentenceRangeLabel();
     if (selectedMode === "test") return getTestRangeLabel();
@@ -635,10 +617,11 @@
   }
 
   function getFullSentenceRangeLabel() {
-    const value = elements.fullSentenceSelect.value;
-    if (value === "all") return `全${fullSentenceQuestions.length}文・全文モード`;
-    const segment = parseSegment(value);
-    return `${segment.page} ${segment.start}〜${segment.end}番・全文モード`;
+    const segments = getSelectedSegments("fullSentence");
+    if (segments.length === 0) return "全文モード";
+    return segments.length === 1
+      ? `${segments[0].page} ${segments[0].start}〜${segments[0].end}番・全文モード`
+      : `${segments.length}区分・全文モード`;
   }
 
   function getTestRangeLabel() {
@@ -651,8 +634,14 @@
       const count = catalog.filter((question) => question.priority === "A").length;
       return `A優先${count}問・テスト`;
     }
-    const segment = parseSegment(value);
-    return `${segment.page} ${segment.start}〜${segment.end}番・テスト`;
+    if (value === "selectedRanges") {
+      const segments = getSelectedSegments("test");
+      if (segments.length === 0) return "選択した区分・テスト";
+      return segments.length === 1
+        ? `${segments[0].page} ${segments[0].start}〜${segments[0].end}番・テスト`
+        : `${segments.length}区分・テスト`;
+    }
+    return `全${catalog.length}問・テスト`;
   }
 
   function showCurrentQuestion() {
@@ -1122,10 +1111,8 @@
     elements.scopeSummary.textContent = selectedScope === "allKanji"
       ? `例文中の漢字語を別々に出題します。全${catalog.length}問です。10問区分は10例文分の漢字語へ展開されます。`
       : `指定された新出漢字を中心に、全${catalog.length}問を学習します。`;
-    elements.flashcardAllOption.textContent = `全${catalog.length}問`;
-    elements.fullSentenceAllOption.textContent = `全${fullSentenceQuestions.length}文`;
-    elements.testAllOption.textContent = `全${catalog.length}問`;
-    elements.testPriorityOption.textContent = `A優先${priorityCount}問`;
+    if (elements.testAllOption) elements.testAllOption.textContent = `全${catalog.length}問`;
+    if (elements.testPriorityOption) elements.testPriorityOption.textContent = `A優先${priorityCount}問`;
     updateStats();
   }
 
@@ -1150,8 +1137,8 @@
     startSession();
   }
 
-  function setAllRangeChecks(checked) {
-    elements.segmentRangeList
+  function setAllRangeChecks(target, checked) {
+    getRangeList(target)
       .querySelectorAll('input[type="checkbox"]')
       .forEach((input) => {
         input.checked = checked;
@@ -1190,7 +1177,10 @@
 
   elements.rangeActionButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      setAllRangeChecks(button.dataset.rangeAction === "all");
+      setAllRangeChecks(
+        button.dataset.rangeTarget || "segment",
+        button.dataset.rangeAction === "all"
+      );
     });
   });
 
