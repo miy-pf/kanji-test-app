@@ -225,6 +225,7 @@ h2 {
 .range-settings-head p {
   margin: 0;
   font-weight: 800;
+  font-size: 0.98rem;
 }
 
 .range-actions {
@@ -234,8 +235,8 @@ h2 {
 }
 
 .mini-button {
-  min-height: 40px;
-  padding: 0.4rem 0.7rem;
+  min-height: 36px;
+  padding: 0.35rem 0.65rem;
   border: 2px solid var(--primary);
   border-radius: 12px;
   color: var(--primary);
@@ -247,11 +248,11 @@ h2 {
 .range-checklist {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.55rem;
-  max-height: 260px;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 0.4rem;
+  max-height: 230px;
   overflow: auto;
-  padding: 0.35rem;
+  padding: 0.45rem;
   border: 2px solid var(--line);
   border-radius: 12px;
   background: #fff;
@@ -260,19 +261,33 @@ h2 {
 .range-check-option {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 46px;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid var(--line);
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 42px;
+  padding: 0.35rem 0.4rem;
+  border: 2px solid var(--line);
   border-radius: 10px;
+  background: #f7fbf8;
   font-weight: 800;
   cursor: pointer;
 }
 
+.range-check-option:has(input:checked) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: #e8f2ec;
+}
+
 .range-check-option input {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
   accent-color: var(--primary);
+}
+
+.range-check-option span {
+  white-space: nowrap;
+  font-size: 0.95rem;
 }
 
 .setting-note {

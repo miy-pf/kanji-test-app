@@ -544,7 +544,7 @@
   function createRangeOption(segment) {
     return createOption(
       `${segment.page}:${segment.start}-${segment.end}`,
-      `${segment.page}　${segment.start}〜${segment.end}番`
+      getSegmentLabel(segment)
     );
   }
 
@@ -574,7 +574,16 @@
   }
 
   function getSegmentLabel(segment) {
-    return `${segment.page}　${segment.start}〜${segment.end}番`;
+    return `${segment.page}${getSegmentSuffix(segment)}`;
+  }
+
+  function getSegmentSuffix(segment) {
+    const index = Math.floor((segment.start - 1) / 10);
+    return String.fromCharCode("a".charCodeAt(0) + index);
+  }
+
+  function getSegmentLabelForMode(segment) {
+    return getSegmentLabel(segment);
   }
 
   function createOption(value, label, id = "") {
@@ -596,8 +605,8 @@
       if (segments.length === 1) {
         const segment = segments[0];
         return selectedScope === "allKanji"
-          ? `${segment.page} ${segment.start}〜${segment.end}番・選択範囲の全漢字（${queue.length}問）`
-          : `${segment.page} ${segment.start}〜${segment.end}番・範囲選択`;
+          ? `${getSegmentLabelForMode(segment)}・選択範囲の全漢字（${queue.length}問）`
+          : `${getSegmentLabelForMode(segment)}・範囲選択`;
       }
       return selectedScope === "allKanji"
         ? `${segments.length}区分・選択範囲の全漢字（${queue.length}問）`
@@ -607,7 +616,7 @@
       const segments = getSelectedSegments("flashcard");
       if (segments.length === 0) return "フラッシュカード";
       return segments.length === 1
-        ? `${segments[0].page} ${segments[0].start}〜${segments[0].end}番・フラッシュカード`
+        ? `${getSegmentLabelForMode(segments[0])}・フラッシュカード`
         : `${segments.length}区分・フラッシュカード`;
     }
     if (selectedMode === "fullSentence") return getFullSentenceRangeLabel();
@@ -620,7 +629,7 @@
     const segments = getSelectedSegments("fullSentence");
     if (segments.length === 0) return "全文モード";
     return segments.length === 1
-      ? `${segments[0].page} ${segments[0].start}〜${segments[0].end}番・全文モード`
+      ? `${getSegmentLabelForMode(segments[0])}・全文モード`
       : `${segments.length}区分・全文モード`;
   }
 
@@ -638,7 +647,7 @@
       const segments = getSelectedSegments("test");
       if (segments.length === 0) return "選択した区分・テスト";
       return segments.length === 1
-        ? `${segments[0].page} ${segments[0].start}〜${segments[0].end}番・テスト`
+        ? `${getSegmentLabelForMode(segments[0])}・テスト`
         : `${segments.length}区分・テスト`;
     }
     return `全${catalog.length}問・テスト`;
