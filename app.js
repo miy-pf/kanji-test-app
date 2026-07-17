@@ -549,23 +549,51 @@
   }
 
   function renderRangeChecklist(container, segments) {
-    container.replaceChildren(
-      ...segments.map((segment, index) => {
+    let segmentIndex = 0;
+    const groups = [];
+    const segmentsByPage = new Map();
+
+    segments.forEach((segment) => {
+      if (!segmentsByPage.has(segment.page)) segmentsByPage.set(segment.page, []);
+      segmentsByPage.get(segment.page).push(segment);
+    });
+
+    segmentsByPage.forEach((pageSegments, page) => {
+      const group = document.createElement("div");
+      group.className = "range-page-group";
+
+      const title = document.createElement("p");
+      title.className = "range-page-title";
+      title.textContent = page;
+
+      const options = document.createElement("div");
+      options.className = "range-page-options";
+
+      pageSegments.forEach((segment) => {
         const value = getSegmentValue(segment);
         const label = document.createElement("label");
         label.className = "range-check-option";
+        label.setAttribute("aria-label", getSegmentLabel(segment));
 
         const input = document.createElement("input");
         input.type = "checkbox";
         input.value = value;
-        input.checked = index === 0;
+        input.checked = segmentIndex === 0;
 
         const text = document.createElement("span");
-        text.textContent = getSegmentLabel(segment);
+        text.textContent = getSegmentSuffix(segment);
 
         label.append(input, text);
-        return label;
-      })
+        options.append(label);
+        segmentIndex += 1;
+      });
+
+      group.append(title, options);
+      groups.push(group);
+    });
+
+    container.replaceChildren(
+      ...groups
     );
   }
 
