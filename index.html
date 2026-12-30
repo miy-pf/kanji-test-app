@@ -40,7 +40,7 @@
               文中のすべての漢字
             </button>
           </div>
-          <p id="scope-summary" class="setting-note">指定された新出漢字を中心に、全380問を学習します。</p>
+          <p id="scope-summary" class="setting-note">指定された新出漢字を中心に学習します。</p>
         </div>
         <div class="mode-buttons" role="group" aria-label="出題モード">
           <button class="mode-button is-selected" data-mode="all" type="button" aria-pressed="true">全問</button>
@@ -133,7 +133,7 @@
       <section id="study-area" class="study-card" aria-live="polite">
         <div class="study-topline">
           <span id="mode-label" class="mode-label">全問モード</span>
-          <span id="progress-label">1 / 380</span>
+          <span id="progress-label"></span>
         </div>
 
         <div id="question-view">
@@ -223,7 +223,7 @@
           <div><span>思い違い</span><strong id="stat-misconceptions">0</strong></div>
           <div><span>今回の再出題</span><strong id="stat-retries">0</strong></div>
         </div>
-        <p id="mastered-count" class="mastered-count">習得済み: 0 / 380問</p>
+        <p id="mastered-count" class="mastered-count"></p>
 
         <div class="history-section" aria-labelledby="history-title">
           <h2 id="history-title">累計履歴</h2>
@@ -255,6 +255,7 @@
     </footer>
 
     <script src="questions.js"></script>
+    <script src="questions-grade3-lower.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

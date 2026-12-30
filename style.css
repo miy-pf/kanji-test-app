@@ -267,6 +267,18 @@ h2 {
   background: #f7fbf8;
 }
 
+.range-unit-section {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0.55rem;
+}
+
+.range-unit-section > .range-page-title {
+  grid-column: 1 / -1;
+  padding: 0.35rem 0;
+}
+
 .range-page-title {
   margin: 0;
   color: var(--ink);

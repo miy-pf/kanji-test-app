@@ -5,6 +5,7 @@
   const TEST_STORAGE_KEY = "kanji-card-test-history-v1";
   const SELECTED_USER_KEY = "kanji-card-selected-user-v1";
   const LEGACY_MIGRATION_KEY = "kanji-card-user-migration-v1";
+  const QUESTION_CATALOG = [...QUESTIONS, ...GRADE3_LOWER_QUESTIONS];
   const USERS = ["k", "guest1", "guest2", "guest3"];
   const MODE_LABELS = {
     all: "全問モード",
@@ -240,7 +241,7 @@
   }
 
   function createAllKanjiQuestions() {
-    return QUESTIONS.flatMap((baseQuestion) => {
+    return QUESTION_CATALOG.flatMap((baseQuestion) => {
       const targets = getTargetsForQuestion(baseQuestion);
 
       return targets.map((target, index) => ({
@@ -265,7 +266,7 @@
   }
 
   function createFullSentenceQuestions() {
-    return QUESTIONS.map((baseQuestion) => {
+    return QUESTION_CATALOG.map((baseQuestion) => {
       const segments = createSentenceSegments(baseQuestion);
       const completedSentence = segments.map((segment) =>
         segment.kind === "target" ? segment.answer : segment.text
@@ -340,7 +341,7 @@
   }
 
   function getQuestionCatalog() {
-    return selectedScope === "allKanji" ? allKanjiQuestions : QUESTIONS;
+    return selectedScope === "allKanji" ? allKanjiQuestions : QUESTION_CATALOG;
   }
 
   function getStatsCatalog() {
@@ -523,13 +524,14 @@
 
   function getQuestionSegments() {
     const pages = new Map();
-    QUESTIONS.forEach((question) => {
-      if (!pages.has(question.page)) pages.set(question.page, []);
-      pages.get(question.page).push(Number(question.number));
+    QUESTION_CATALOG.forEach((question) => {
+      if (!pages.has(question.page)) pages.set(question.page, { numbers: [], unit: question.unit });
+      pages.get(question.page).numbers.push(Number(question.number));
     });
 
-    return [...pages.entries()].flatMap(([page, numbers]) => {
+    return [...pages.entries()].flatMap(([page, { numbers, unit }]) => {
       const maxNumber = Math.max(...numbers);
+      if (unit) return [{ page, start: 1, end: maxNumber, unit }];
       const segments = [];
       for (let start = 1; start <= maxNumber; start += 10) {
         const end = Math.min(start + 9, maxNumber);
@@ -551,6 +553,12 @@
   function renderRangeChecklist(container, segments) {
     let segmentIndex = 0;
     const groups = [];
+    const units = document.createElement("div");
+    units.className = "range-unit-section";
+    const heading = document.createElement("p");
+    heading.className = "range-page-title";
+    heading.textContent = "３年下巻（光村図書）";
+    units.append(heading);
     const segmentsByPage = new Map();
 
     segments.forEach((segment) => {
@@ -559,12 +567,13 @@
     });
 
     segmentsByPage.forEach((pageSegments, page) => {
+      const unit = pageSegments[0].unit;
       const group = document.createElement("div");
       group.className = "range-page-group";
 
       const title = document.createElement("p");
       title.className = "range-page-title";
-      title.textContent = page;
+      title.textContent = unit || page;
 
       const options = document.createElement("div");
       options.className = "range-page-options";
@@ -581,7 +590,7 @@
         input.checked = segmentIndex === 0;
 
         const text = document.createElement("span");
-        text.textContent = getSegmentSuffix(segment);
+        text.textContent = unit ? `全${segment.end}問` : getSegmentSuffix(segment);
 
         label.append(input, text);
         options.append(label);
@@ -589,11 +598,12 @@
       });
 
       group.append(title, options);
-      groups.push(group);
+      if (unit) units.append(group);
+      else groups.push(group);
     });
 
     container.replaceChildren(
-      ...groups
+      ...groups, units
     );
   }
 
@@ -602,6 +612,7 @@
   }
 
   function getSegmentLabel(segment) {
+    if (segment.unit || segment.page.startsWith("３年下巻｜")) return segment.page;
     return `${segment.page}${getSegmentSuffix(segment)}`;
   }
 
