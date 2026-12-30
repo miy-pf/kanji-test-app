@@ -430,7 +430,12 @@ h2 {
   font-size: clamp(2rem, 8vw, 3.6rem);
   font-weight: 800;
   line-height: 1.45;
+  line-break: strict;
   text-align: center;
+}
+
+.question-text > span {
+  min-width: 0;
 }
 
 .reading-blank {
@@ -452,8 +457,6 @@ h2 {
 
 .question-text.is-full-sentence {
   font-size: clamp(1.8rem, 7vw, 3.1rem);
-  line-break: strict;
-  word-break: keep-all;
 }
 
 .question-meta {

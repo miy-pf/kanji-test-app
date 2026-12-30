@@ -732,7 +732,7 @@
     elements.emptyView.hidden = true;
     elements.progressLabel.textContent =
       `${currentIndex + 1} / ${queue.length}${entry.isRetry ? "（再出題）" : ""}`;
-    elements.questionText.classList.toggle("is-full-sentence", Boolean(question.isFullSentence));
+    elements.questionText.parentElement.classList.toggle("is-full-sentence", Boolean(question.isFullSentence));
     elements.questionText.replaceChildren(createMaskedQuestion(question));
     elements.questionMeta.textContent =
       `${question.page}・${question.number}番・優先度 ${question.priority}` +
